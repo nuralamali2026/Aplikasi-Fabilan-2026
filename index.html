@@ -8,8 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Cormorant Garamond, Playfair Display & Plus Jakarta Sans -->
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display, Plus Jakarta Sans & Amiri (Arabic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- html2canvas & jsPDF untuk Fitur Download JPG & PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -22,6 +22,7 @@
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                         serif: ['"Playfair Display"', 'Georgia', 'serif'],
                         royal: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        arabic: ['"Amiri"', 'serif'],
                     },
                     colors: {
                         obsidian: {
@@ -163,7 +164,7 @@
             border-radius: 9999px;
         }
 
-        /* Sembunyikan / beri ruang aman agar widget bawaan Netlify Drop tidak menutupi tombol menu bawah di HP */
+        /* Sembunyikan widget bawaan hosting agar tidak menutupi tombol menu bawah di HP */
         iframe[src*="netlify"],
         #netlify-identity-widget,
         div[style*="z-index: 2147483647"] {
@@ -182,7 +183,7 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-black">
 
-    <!-- TOAST NOTIFICATION CONTAINER (Pengganti alert) -->
+    <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-[100] w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
 
     <!-- =====================================================================
@@ -290,13 +291,11 @@
 
                 <!-- Form Login Anggota -->
                 <div id="form-login-member" class="space-y-3.5">
-                    <!-- Username Anggota -->
                     <div>
                         <label class="block text-xs font-semibold text-gold-300 mb-1.5">Username Anggota:</label>
                         <input type="text" id="member-name-input" placeholder="Masukkan username anggota..." class="w-full bg-obsidian-900 border border-gold-500/30 text-white placeholder-zinc-500 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-gold-400">
                     </div>
 
-                    <!-- Sandi Masuk Anggota -->
                     <div>
                         <label class="block text-xs font-semibold text-gold-300 mb-1.5">Sandi Anggota:</label>
                         <div class="relative">
@@ -306,6 +305,12 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Fitur Ingat Saya di HP Ini -->
+                    <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
+                        <input type="checkbox" id="member-remember-me" checked class="w-4 h-4 rounded accent-gold-500 bg-obsidian-900 border-gold-500/40">
+                        <span class="text-xs text-zinc-300">Ingat saya di HP ini (Otomatis masuk saat dibuka lagi)</span>
+                    </label>
 
                     <button type="button" onclick="loginAsMember()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-[0.99]">
                         <i class="fas fa-lock-open"></i>
@@ -334,6 +339,12 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Fitur Ingat Saya untuk Admin -->
+                    <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
+                        <input type="checkbox" id="admin-remember-me" checked class="w-4 h-4 rounded accent-gold-500 bg-obsidian-900 border-gold-500/40">
+                        <span class="text-xs text-zinc-300">Ingat akun Admin di perangkat ini</span>
+                    </label>
 
                     <button type="button" onclick="loginAsAdmin()" class="w-full bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-black font-extrabold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg active:scale-[0.99]">
                         <i class="fas fa-crown"></i>
@@ -379,32 +390,36 @@
                 </div>
 
                 <!-- Navigasi Desktop (Terlihat di layar tablet/laptop ke atas) -->
-                <nav class="hidden md:flex items-center gap-2">
-                    <button onclick="switchMainTab('sambutan')" id="desk-btn-sambutan" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gold-500 text-black transition">
-                        <i class="fas fa-microphone-alt mr-1.5"></i>Sambutan
+                <nav class="hidden md:flex items-center gap-1.5">
+                    <button onclick="switchMainTab('sambutan')" id="desk-btn-sambutan" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-bold bg-gold-500 text-black transition">
+                        <i class="fas fa-microphone-alt mr-1"></i>Sambutan
                     </button>
-                    <button onclick="switchMainTab('silsilah')" id="desk-btn-silsilah" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
-                        <i class="fas fa-sitemap mr-1.5"></i>Bagan Silsilah
+                    <button onclick="switchMainTab('silsilah')" id="desk-btn-silsilah" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
+                        <i class="fas fa-sitemap mr-1"></i>Bagan Silsilah
                     </button>
-                    <button onclick="switchMainTab('semuaanggota')" id="desk-btn-semuaanggota" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
-                        <i class="fas fa-users mr-1.5"></i>Semua Anggota
+                    <button onclick="switchMainTab('semuaanggota')" id="desk-btn-semuaanggota" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
+                        <i class="fas fa-users mr-1"></i>Anggota
                     </button>
-                    <button onclick="switchMainTab('generasi')" id="desk-btn-generasi" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
-                        <i class="fas fa-layer-group mr-1.5"></i>Generasi
+                    <button onclick="switchMainTab('generasi')" id="desk-btn-generasi" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
+                        <i class="fas fa-layer-group mr-1"></i>Generasi
                     </button>
-                    <button onclick="switchMainTab('ahlikubur')" id="desk-btn-ahlikubur" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
-                        <i class="fas fa-book-open mr-1.5"></i>Ahli Kubur
+                    <button onclick="switchMainTab('ahlikubur')" id="desk-btn-ahlikubur" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
+                        <i class="fas fa-book-open mr-1"></i>Ahli Kubur
                     </button>
-                    <button onclick="switchMainTab('organisasi')" id="desk-btn-organisasi" class="desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
-                        <i class="fas fa-network-wired mr-1.5"></i>Organisasi
+                    <button onclick="switchMainTab('organisasi')" id="desk-btn-organisasi" class="desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition">
+                        <i class="fas fa-network-wired mr-1"></i>Organisasi
                     </button>
-                    <button onclick="openAddMemberModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow">
-                        <i class="fas fa-user-plus mr-1.5"></i>+ Anggota
+                    <button onclick="openAddMemberModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow">
+                        <i class="fas fa-user-plus mr-1"></i>+ Anggota
                     </button>
                 </nav>
 
-                <!-- Kontrol Kanan: Sinkronisasi Lintas HP, Pengaturan Admin, Log Aktivitas, & Keluar -->
+                <!-- Kontrol Kanan: Kalkulator Nasab, Sinkronisasi Lintas HP, Pengaturan Admin, Log & Keluar -->
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openKinshipModal()" class="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-gold-500/40 text-gold-300 rounded-xl transition text-xs font-bold flex items-center gap-1.5" title="Cek Hubungan Kekerabatan / Sapaan Keluarga">
+                        <i class="fas fa-people-arrows text-sm"></i>
+                        <span class="hidden lg:inline">Cek Nasab</span>
+                    </button>
                     <button id="btn-sync-now" onclick="syncCrossDeviceData(true)" class="px-3 py-2 bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 rounded-xl transition text-xs font-bold flex items-center gap-1.5" title="Sinkronkan Data Lintas HP Sekarang">
                         <i id="sync-now-icon" class="fas fa-sync-alt text-sm"></i>
                         <span class="hidden sm:inline">Sinkron HP</span>
@@ -423,46 +438,33 @@
                 </div>
             </div>
 
-            <!-- MENU NAVIGASI KHUSUS HP DI BAGIAN ATAS (BEBAS TOTAL DARI LENCANA POWERED BY NETLIFY) -->
+            <!-- MENU NAVIGASI KHUSUS HP DI BAGIAN ATAS -->
             <nav class="md:hidden bg-obsidian-900/95 border-t border-gold-500/20 px-1.5 py-2">
                 <div class="grid grid-cols-7 gap-0.5 max-w-lg mx-auto">
-                    <!-- 1. Sambutan Ketua Umum (Paling Depan) -->
                     <button onclick="switchMainTab('sambutan')" id="mob-btn-sambutan" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl bg-gold-500 text-black font-extrabold text-[9px] transition">
                         <i class="fas fa-microphone-alt text-xs mb-0.5"></i>
                         <span>Sambutan</span>
                     </button>
-
-                    <!-- 2. Silsilah -->
                     <button onclick="switchMainTab('silsilah')" id="mob-btn-silsilah" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-white font-semibold text-[9px] transition">
                         <i class="fas fa-sitemap text-xs mb-0.5"></i>
                         <span>Silsilah</span>
                     </button>
-
-                    <!-- 3. Semua Anggota -->
                     <button onclick="switchMainTab('semuaanggota')" id="mob-btn-semuaanggota" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-white font-semibold text-[9px] transition">
                         <i class="fas fa-users text-xs mb-0.5"></i>
                         <span>Anggota</span>
                     </button>
-
-                    <!-- 4. Generasi -->
                     <button onclick="switchMainTab('generasi')" id="mob-btn-generasi" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-white font-semibold text-[9px] transition">
                         <i class="fas fa-layer-group text-xs mb-0.5"></i>
                         <span>Generasi</span>
                     </button>
-
-                    <!-- 5. Ahli Kubur -->
                     <button onclick="switchMainTab('ahlikubur')" id="mob-btn-ahlikubur" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-white font-semibold text-[9px] transition">
                         <i class="fas fa-book-open text-xs mb-0.5"></i>
                         <span>Kubur</span>
                     </button>
-
-                    <!-- 6. Struktur Organisasi -->
                     <button onclick="switchMainTab('organisasi')" id="mob-btn-organisasi" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-white font-semibold text-[9px] transition">
                         <i class="fas fa-network-wired text-xs mb-0.5"></i>
                         <span>Pengurus</span>
                     </button>
-
-                    <!-- 7. Tambah Anggota -->
                     <button onclick="openAddMemberModal()" id="mob-btn-tambah" class="flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl bg-emerald-600 text-white font-bold text-[9px] shadow active:scale-95 transition">
                         <i class="fas fa-user-plus text-xs mb-0.5"></i>
                         <span>+Tambah</span>
@@ -484,6 +486,12 @@
                     </div>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-zinc-100">
+                    <!-- Tombol Cepat Cek Hubungan Nasab di Mobile/Desktop -->
+                    <button onclick="openKinshipModal()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5">
+                        <i class="fas fa-people-arrows text-gold-600"></i>
+                        <span>Cek Hubungan Sapaan</span>
+                    </button>
+
                     <!-- Tombol Cepat Anggota Mencatat Diri Sendiri & Keturunannya -->
                     <div id="member-quick-self-actions" class="hidden flex items-center gap-1.5">
                         <button onclick="openSelfRecordModal()" class="px-3 py-1.5 bg-obsidian-950 hover:bg-zinc-800 text-gold-400 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm">
@@ -510,15 +518,12 @@
                  TAB 1: BAGAN SILSILAH (FAMILY TREE CHART INTERAKTIF)
                  ============================================================= -->
             <section id="view-silsilah" class="animate-fade-up space-y-3">
-                <!-- Toolbar Bagan Silsilah -->
                 <div class="luxury-card p-3 rounded-2xl flex flex-col md:flex-row gap-2.5 justify-between">
-                    <!-- Pencarian di Bagan -->
                     <div class="relative flex-1">
                         <i class="fas fa-search absolute left-3.5 top-3 text-zinc-400 text-xs"></i>
                         <input type="text" id="search-silsilah" oninput="renderSilsilahChart()" placeholder="Cari & sorot nama di bagan silsilah..." class="w-full pl-9 pr-4 py-2 bg-zinc-100 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
                     </div>
 
-                    <!-- Kontrol Zoom & Tambah Leluhur Atas (Khusus Admin) -->
                     <div class="flex items-center gap-1.5 flex-wrap justify-between sm:justify-end">
                         <div class="flex items-center gap-1">
                             <button onclick="downloadSectionExport('silsilah', 'jpg')" class="px-2.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Unduh Bagan Silsilah format JPG">
@@ -551,28 +556,23 @@
                     </div>
                 </div>
 
-                <!-- Petunjuk Geser Bagan di HP -->
                 <div class="flex items-center justify-between text-[11px] text-zinc-500 px-1">
                     <span><i class="fas fa-hand-pointer text-gold-600 mr-1"></i>Geser layar ke kanan/kiri untuk melihat seluruh cabang bagan.</span>
                     <span class="hidden sm:inline">Klik kartu untuk detail lengkap</span>
                 </div>
 
-                <!-- KANVAS BAGAN POHON KELUARGA (SCROLLABLE & ZOOMABLE) -->
                 <div id="chart-viewport" class="bg-white border border-gold-500/25 rounded-3xl shadow-inner overflow-auto min-h-[460px] max-h-[72vh] p-6 relative" style="background-image: radial-gradient(#d4af3733 1px, transparent 1px); background-size: 20px 20px;">
                     <div id="chart-zoom-canvas" class="inline-block min-w-full origin-top-left transition-transform duration-200">
-                        <div id="silsilah-org-tree" class="org-tree flex justify-center pb-12">
-                            <!-- Bagan Pohon Keluarga dirender di sini -->
-                        </div>
+                        <div id="silsilah-org-tree" class="org-tree flex justify-center pb-12"></div>
                     </div>
                 </div>
             </section>
 
 
             <!-- =============================================================
-                 TAB BARU: DATA SEMUA ANGGOTA (LIHAT SELURUH DATA ANGGOTA)
+                 TAB BARU: DATA SEMUA ANGGOTA
                  ============================================================= -->
             <section id="view-semuaanggota" class="hidden animate-fade-up space-y-4">
-                <!-- Header & Pencarian Semua Anggota -->
                 <div class="luxury-card p-4 rounded-2xl space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -610,10 +610,7 @@
                     </div>
                 </div>
 
-                <!-- Grid Kartu Semua Anggota -->
-                <div id="semuaanggota-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Dirender dinamis oleh JavaScript -->
-                </div>
+                <div id="semuaanggota-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </section>
 
 
@@ -627,7 +624,7 @@
                             <i class="fas fa-layer-group text-gold-600"></i>
                             <span>Data Generasi Family Wasjan Bin Daklan</span>
                         </h2>
-                        <p class="text-xs text-zinc-500">Catatan manual daftar generasi keluarga (terpisah & tidak mengubah bagan silsilah).</p>
+                        <p class="text-xs text-zinc-500">Catatan manual daftar generasi keluarga & gelar kehormatan (I – VII).</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="downloadSectionExport('generasi', 'jpg')" class="px-2.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Download Data Generasi JPG">
@@ -648,7 +645,6 @@
                     </div>
                 </div>
 
-                <!-- Pencarian Data Generasi -->
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-zinc-200">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3.5 top-3 text-zinc-400 text-xs"></i>
@@ -656,7 +652,6 @@
                     </div>
                 </div>
 
-                <!-- Tabel Data Generasi Gabungan: Generasi, Nama, Gelar Kehormatan, Makna, Singkatan Gelar, Keterangan -->
                 <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -671,14 +666,11 @@
                                     <th id="th-generasi-aksi" class="hidden py-3.5 px-3 w-20 text-center font-bold">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="generasi-table-body" class="divide-y divide-zinc-200">
-                                <!-- Diisi otomatis oleh JavaScript -->
-                            </tbody>
+                            <tbody id="generasi-table-body" class="divide-y divide-zinc-200"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Tabel Catatan Penggunaan Gelar Kehormatan (Berwarna Merah) -->
                 <div class="bg-red-50/80 rounded-2xl shadow-sm border border-red-200 overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <tbody>
@@ -694,7 +686,7 @@
 
 
             <!-- =============================================================
-                 TAB 3: DAFTAR AHLI KUBUR (MANDIRI & TERPISAH DARI BAGAN)
+                 TAB 3: DAFTAR AHLI KUBUR + BACAAN DOA TAHLIL & ZIARAH RINGKAS
                  ============================================================= -->
             <section id="view-ahlikubur" class="hidden animate-fade-up space-y-4">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -706,6 +698,10 @@
                         <p class="text-xs text-zinc-500">Catatan khusus doa bersama untuk para leluhur & keluarga yang telah berpulang.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openTahlilDoaModal()" class="px-3 py-2 bg-obsidian-950 hover:bg-zinc-800 text-gold-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-gold-500/30">
+                            <i class="fas fa-pray text-gold-400"></i>
+                            <span>Bacaan Doa Ziarah & Tahlil</span>
+                        </button>
                         <button onclick="downloadSectionExport('ahlikubur', 'jpg')" class="px-2.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Download Daftar Ahli Kubur JPG">
                             <i class="fas fa-file-image"></i>
                             <span>JPG</span>
@@ -714,7 +710,7 @@
                             <i class="fas fa-file-pdf"></i>
                             <span>PDF</span>
                         </button>
-                        <span id="badge-count-ahlikubur" class="bg-obsidian-950 text-gold-400 text-xs font-bold px-3 py-1.5 rounded-full">
+                        <span id="badge-count-ahlikubur" class="bg-emerald-900 text-gold-300 text-xs font-bold px-3 py-1.5 rounded-full">
                             0 Ahli Kubur
                         </span>
                         <button id="btn-add-ahlikubur" onclick="openQuickDeceasedModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
@@ -722,6 +718,22 @@
                             <span>+ Tambah Ahli Kubur</span>
                         </button>
                     </div>
+                </div>
+
+                <!-- Kartu Tawassul Cepat & Doa Arwah Keluarga -->
+                <div class="bg-gradient-to-r from-obsidian-950 via-emeraldRoyal-950 to-obsidian-950 text-white rounded-2xl p-4 border border-gold-500/30 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">Tawassul & Kirim Al-Fatihah</span>
+                        <p class="font-arabic text-lg sm:text-xl text-gold-200 leading-relaxed" dir="rtl">
+                            اَللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ وَعَافِهِمْ وَاعْفُ عَنْهُمْ
+                        </p>
+                        <p class="text-[11px] text-zinc-300">
+                            "Ya Allah, ampunilah mereka, rahmatilah mereka, sejahterakanlah mereka, dan maafkanlah kesalahan mereka."
+                        </p>
+                    </div>
+                    <button onclick="openTahlilDoaModal()" class="px-4 py-2.5 bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-black font-extrabold rounded-xl text-xs transition shrink-0 shadow">
+                        Buka Panduan Tahlil Ringkas &rarr;
+                    </button>
                 </div>
 
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-zinc-200 flex flex-col sm:flex-row gap-2 justify-between">
@@ -756,10 +768,9 @@
 
 
             <!-- =============================================================
-                 TAB 4: SAMBUTAN KETUA UMUM (DENGAN UPLOAD FOTO & EDIT)
+                 TAB 4: SAMBUTAN KETUA UMUM
                  ============================================================= -->
             <section id="view-sambutan" class="hidden animate-fade-up space-y-4">
-                <!-- Header Toolbar Sambutan -->
                 <div class="luxury-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif font-bold text-base sm:text-lg text-zinc-900 flex items-center gap-2">
@@ -784,13 +795,10 @@
                     </div>
                 </div>
 
-                <!-- Kartu Utama Sambutan Ketua Umum -->
                 <div class="bg-white rounded-3xl shadow-md border border-gold-500/30 overflow-hidden">
-                    <!-- Header Banner Ketua Umum -->
                     <div class="bg-obsidian-950 text-white p-5 sm:p-8 border-b-2 border-gold-500/50 relative overflow-hidden">
                         <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl"></div>
                         <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
-                            <!-- Foto Ketua Umum -->
                             <div class="relative shrink-0">
                                 <img id="sambutan-ketua-photo" src="https://placehold.co/240x240/0D1210/E5C158?text=Ketua+Umum" alt="Foto Ketua Umum FABILAN" class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover border-2 border-gold-400 shadow-2xl bg-obsidian-900">
                                 <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-gold-500 to-gold-400 text-black text-[10px] font-extrabold px-3 py-0.5 rounded-full shadow whitespace-nowrap">
@@ -798,7 +806,6 @@
                                 </span>
                             </div>
 
-                            <!-- Nama, Gelar & Periode Ketua Umum -->
                             <div class="flex-1 min-w-0 space-y-1.5 pt-1 sm:pt-0">
                                 <span class="inline-block text-[11px] uppercase tracking-widest text-gold-400 font-bold">
                                     Family Wasjan Bin Daklan (FABILAN)
@@ -813,18 +820,11 @@
                         </div>
                     </div>
 
-                    <!-- Isi Teks Sambutan -->
                     <div class="p-5 sm:p-8 space-y-4 bg-gradient-to-b from-white to-amber-50/30">
                         <p class="font-royal italic text-lg sm:text-xl font-bold text-emerald-900">
                             Assalamu’alaikum Warahmatullahi Wabarakatuh
                         </p>
-                        <div id="sambutan-ketua-content" class="text-sm sm:text-base text-zinc-800 leading-relaxed whitespace-pre-line font-medium">
-                            Puji syukur ke hadirat Allah SWT atas segala limpahan rahmat dan karunia-Nya sehingga kita seluruh keturunan besar Family Wasjan Bin Daklan (FABILAN) senantiasa diberikan kesehatan, kerukunan, dan keberkahan.
-
-Melalui buku induk digital silsilah keluarga ini, mari kita terus menjaga tali silaturahmi, mengenal asal-usul nasab leluhur kita, serta senantiasa mengirimkan doa terbaik untuk para orang tua dan ahli kubur keluarga besar kita.
-
-Wassalamu’alaikum Warahmatullahi Wabarakatuh.
-                        </div>
+                        <div id="sambutan-ketua-content" class="text-sm sm:text-base text-zinc-800 leading-relaxed whitespace-pre-line font-medium"></div>
                         <div class="pt-4 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-500">
                             <span id="sambutan-updated-info">FABILAN &bull; Family Wasjan Bin Daklan</span>
                             <span class="font-serif font-bold text-gold-700">Ketua Umum FABILAN</span>
@@ -835,10 +835,9 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
 
 
             <!-- =============================================================
-                 TAB 5: STRUKTUR ORGANISASI FABILAN (DENGAN UPLOAD FOTO)
+                 TAB 5: STRUKTUR ORGANISASI FABILAN
                  ============================================================= -->
             <section id="view-organisasi" class="hidden animate-fade-up space-y-4">
-                <!-- Header Toolbar Struktur Organisasi -->
                 <div class="luxury-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif font-bold text-base sm:text-lg text-zinc-900 flex items-center gap-2">
@@ -875,31 +874,140 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </div>
                 </div>
 
-                <!-- Petunjuk Geser Bagan di HP -->
                 <div class="flex items-center justify-between text-[11px] text-zinc-500 px-1">
                     <span><i class="fas fa-hand-pointer text-gold-600 mr-1"></i>Geser layar ke kanan/kiri untuk melihat seluruh bagan struktur organisasi.</span>
                     <span class="hidden sm:inline">Susunan Hierarki Pengurus</span>
                 </div>
 
-                <!-- KANVAS BAGAN STRUKTUR ORGANISASI (SCROLLABLE & ZOOMABLE) -->
                 <div class="bg-white border border-gold-500/25 rounded-3xl shadow-inner overflow-auto min-h-[460px] max-h-[75vh] p-6 relative" style="background-image: radial-gradient(#d4af3733 1px, transparent 1px); background-size: 20px 20px;">
                     <div id="org-zoom-canvas" class="inline-block min-w-full origin-top-left transition-transform duration-200">
-                        <div id="organisasi-board-container" class="org-tree flex justify-center pb-12">
-                            <!-- Bagan Struktur Organisasi dirender dinamis oleh JavaScript -->
-                        </div>
+                        <div id="organisasi-board-container" class="org-tree flex justify-center pb-12"></div>
                     </div>
                 </div>
             </section>
 
         </main>
 
-        <!-- Ruang Aman Bawah di HP agar konten paling bawah tidak terhalang badge Netlify -->
         <div class="h-24 md:hidden"></div>
     </div>
 
 
     <!-- =====================================================================
-         MODAL KHUSUS: TAMBAH / EDIT AHLI KUBUR RINGKAS (NAMA & ORANG TUA SAJA)
+         MODAL BARU 1: KALKULATOR HUBUNGAN KEKERABATAN (CEK NASAB & SAPAAN)
+         ===================================================================== -->
+    <div id="modal-kinship" class="hidden fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-2.5 sm:p-4 pt-4 sm:pt-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-up border border-gold-500/30">
+            <div class="bg-obsidian-950 text-white px-5 py-4 flex items-center justify-between shrink-0 border-b border-gold-500/30">
+                <div>
+                    <h3 class="font-serif font-bold text-base text-gold-400 flex items-center gap-2">
+                        <i class="fas fa-people-arrows"></i>
+                        <span>Cek Hubungan Kekerabatan & Sapaan</span>
+                    </h3>
+                    <p class="text-[11px] text-zinc-400">Pilih dua nama anggota untuk mengetahui jalur nasab & sapaan keluarga</p>
+                </div>
+                <button onclick="document.getElementById('modal-kinship').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 mb-1">Anggota Pertama (Saya):</label>
+                        <select id="kinship-person-a" onchange="calculateKinshipRelation()" class="w-full border border-zinc-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold bg-zinc-50 focus:outline-none focus:border-gold-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 mb-1">Anggota Kedua (Kerabat):</label>
+                        <select id="kinship-person-b" onchange="calculateKinshipRelation()" class="w-full border border-zinc-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold bg-zinc-50 focus:outline-none focus:border-gold-500"></select>
+                    </div>
+                </div>
+
+                <!-- Hasil Kalkulator Nasab -->
+                <div id="kinship-result-box" class="bg-gradient-to-br from-amber-50 to-emerald-50/60 border border-gold-500/40 rounded-2xl p-4 space-y-2.5 text-xs">
+                    <p class="text-zinc-500 text-center py-3">Pilih dua anggota keluarga di atas untuk menghitung hubungan nasabnya.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL BARU 2: BACAAN DOA ZIARAH KUBUR & TAHLIL RINGKAS
+         ===================================================================== -->
+    <div id="modal-tahlil-doa" class="hidden fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-2.5 sm:p-4 pt-4 sm:pt-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col animate-fade-up border border-gold-500/30">
+            <div class="bg-obsidian-950 text-white px-5 py-4 flex items-center justify-between shrink-0 border-b border-gold-500/30">
+                <div>
+                    <h3 class="font-serif font-bold text-base text-gold-400 flex items-center gap-2">
+                        <i class="fas fa-book-quran"></i>
+                        <span>Bacaan Tawassul & Doa Ahli Kubur FABILAN</span>
+                    </h3>
+                    <p class="text-[11px] text-zinc-400">Panduan doa ziarah & kirim pahala Al-Fatihah untuk keluarga besar</p>
+                </div>
+                <button onclick="document.getElementById('modal-tahlil-doa').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+                <!-- 1. Salam Ziarah Kubur -->
+                <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-900 text-gold-300 text-[10px] font-bold uppercase">1. Salam Masuk Area Pemakaman</span>
+                    <p class="font-arabic text-xl sm:text-2xl text-right text-zinc-900 leading-loose" dir="rtl">
+                        اَلسَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَلَاحِقُونَ، نَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ
+                    </p>
+                    <p class="text-xs italic text-emerald-800 font-semibold">
+                        "Assalamu'alaikum ahlad-diyaari minal mu'miniina wal muslimiin, wa innaa insyaa Allaahu bikum lalaahiquun, nas'alullaaha lanaa wa lakumul 'aafiyah."
+                    </p>
+                    <p class="text-xs text-zinc-600">
+                        Artinya: "Semoga keselamatan tercurah kepada kalian, wahai penghuni kubur dari golongan orang-orang mukmin dan muslim. Sesungguhnya kami insya Allah akan menyusul kalian. Kami memohon kepada Allah keselamatan untuk kami dan untuk kalian."
+                    </p>
+                </div>
+
+                <!-- 2. Hadiah Al-Fatihah Khusus Ahli Kubur Keluarga -->
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-obsidian-950 text-gold-400 text-[10px] font-bold uppercase">2. Niat Tawassul Al-Fatihah untuk Ahli Kubur Keluarga</span>
+                    <p class="font-arabic text-xl sm:text-2xl text-right text-zinc-900 leading-loose" dir="rtl">
+                        إِلَى حَضْرَةِ النَّبِيِّ الْمُصْطَفَى مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، ثُمَّ إِلَى أَرْوَاحِ آبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا وَخُصُوصًا إِلَى رُوحِ مْبَاهْ وَاسْجَانْ بِنْ دَكْلَانْ وَجَمِيعِ أَهْلِ الْقُبُورِ مِنْ عَائِلَةِ فَبِيلَانْ... اَلْفَاتِحَةُ
+                    </p>
+                    <p class="text-xs text-zinc-700 leading-relaxed">
+                        <strong>Artinya:</strong> "Teruntuk keharibaan Nabi Muhammad SAW, kemudian teruntuk ruh para ayah kami, ibu kami, kakek-nenek kami, dan khususnya teruntuk ruh <strong>Mbah Wasjan Bin Daklan</strong> beserta seluruh ahli kubur keluarga besar <strong>FABILAN</strong> (sebutkan nama-nama di daftar ahli kubur)... <em>Al-Fatihah (1x)</em>."
+                    </p>
+                    <div id="tahlil-deceased-names-chip" class="pt-2 border-t border-amber-200/80 text-[11px] text-zinc-700"></div>
+                </div>
+
+                <!-- 3. Rangkaian Bacaan Singkat -->
+                <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-2 text-xs text-zinc-700">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-900 text-gold-300 text-[10px] font-bold uppercase">3. Urutan Bacaan Tahlil Ringkas</span>
+                    <ul class="list-disc pl-4 space-y-1 font-medium">
+                        <li>Membaca <strong>Surat Al-Ikhlas</strong> (3x)</li>
+                        <li>Membaca <strong>Surat Al-Falaq</strong> (1x) & <strong>Surat An-Nas</strong> (1x)</li>
+                        <li>Membaca <strong>Surat Al-Fatihah</strong> (1x) & Awal <strong>Surat Al-Baqarah</strong> (Ayat 1–5)</li>
+                        <li>Membaca <strong>Ayat Kursi</strong> (Al-Baqarah: 255) (1x)</li>
+                        <li>Membaca <strong>Istighfar</strong> (3x), <strong>Shalawat Nabi</strong> (3x), dan <strong>Tahlil (Laa ilaaha illallaah)</strong> (33x)</li>
+                    </ul>
+                </div>
+
+                <!-- 4. Doa Penutup Ahli Kubur -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-obsidian-950 text-gold-400 text-[10px] font-bold uppercase">4. Doa Penutup untuk Ahli Kubur</span>
+                    <p class="font-arabic text-xl sm:text-2xl text-right text-zinc-900 leading-loose" dir="rtl">
+                        اَللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مَدْخَلَهُمْ، وَاجْعَلِ الْجَنَّةَ مَثْوَاهُمْ بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ
+                    </p>
+                    <p class="text-xs italic text-emerald-900 font-semibold">
+                        "Allaahummaghfir lahum warhamhum wa 'aafihim wa'fu 'anhum, wa akrim nuzulahum, wa wassi' madkhalahum, waj'alil jannata matswaahum birahmatika yaa arhamar-raahimiin."
+                    </p>
+                    <p class="text-xs text-zinc-600">
+                        Artinya: "Ya Allah, ampunilah mereka, rahmatilah mereka, sejahterakanlah mereka, maafkanlah kesalahan mereka, muliakanlah tempat persinggahan mereka, luaskanlah kubur mereka, dan jadikanlah surga sebagai tempat kembali mereka, dengan rahmat-Mu wahai Dzat Yang Maha Pengasih."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL KHUSUS: TAMBAH / EDIT AHLI KUBUR RINGKAS
          ===================================================================== -->
     <div id="modal-quick-deceased" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-fade-up mb-16 sm:mb-0 border border-gold-500/30">
@@ -964,7 +1072,7 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                 <input type="hidden" id="field-id">
                 <input type="hidden" id="field-insert-mode" value="normal">
                 <input type="hidden" id="field-is-self" value="false">
-                <!-- Input Foto Profil -->
+
                 <div class="flex items-center gap-4 bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200">
                     <img id="photo-preview" src="https://placehold.co/200x200/0D1210/E5C158?text=Foto" alt="Preview" class="w-16 h-16 rounded-2xl object-cover border-2 border-gold-500 bg-obsidian-900 shrink-0">
                     <div class="flex-1 min-w-0">
@@ -979,10 +1087,10 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                                 Hapus
                             </button>
                         </div>
+                        <p class="text-[10px] text-zinc-500 mt-1">Jika terhubung ke Google Drive, foto otomatis diarsipkan ringan.</p>
                     </div>
                 </div>
 
-                <!-- Nama & Jenis Kelamin -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-zinc-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
@@ -997,7 +1105,6 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </div>
                 </div>
 
-                <!-- Orang Tua & Bin/Binti -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-zinc-700 mb-1">Orang Tua di Bagan (Nasab)</label>
@@ -1011,13 +1118,10 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </div>
                 </div>
 
-                <!-- Tingkatan Generasi & Urutan Anak -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-zinc-700 mb-1">Tingkat Generasi</label>
-                        <select id="field-generation" class="w-full border border-zinc-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-gold-500">
-                            <!-- Diisi dinamis -->
-                        </select>
+                        <select id="field-generation" class="w-full border border-zinc-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-gold-500"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-zinc-700 mb-1">Anak Ke-</label>
@@ -1025,13 +1129,11 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </div>
                 </div>
 
-                <!-- Nama Pasangan -->
                 <div>
                     <label class="block text-xs font-bold text-zinc-700 mb-1">Nama Suami / Istri</label>
                     <input type="text" id="field-spouse" placeholder="Nama pasangan (opsional)" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold-500">
                 </div>
 
-                <!-- Status Hidup / Ahli Kubur -->
                 <div class="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200 space-y-3">
                     <label class="block text-xs font-bold text-zinc-800">Status Kehidupan</label>
                     <div class="grid grid-cols-2 gap-2">
@@ -1105,6 +1207,7 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
             <div id="detail-actions" class="px-5 pb-5 flex flex-wrap gap-2"></div>
         </div>
     </div>
+
     <!-- MODAL EDIT SAMBUTAN KETUA UMUM & UPLOAD FOTO -->
     <div id="modal-sambutan-form" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-2.5 sm:p-4 pt-4 sm:pt-4">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[84vh] sm:max-h-[90vh] flex flex-col animate-fade-up border border-gold-500/30">
@@ -1119,7 +1222,6 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
             </div>
 
             <form onsubmit="handleSaveSambutan(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- Upload Foto Ketua Umum -->
                 <div class="flex items-center gap-4 bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200">
                     <img id="sambutan-photo-preview" src="https://placehold.co/200x200/0D1210/E5C158?text=Foto" alt="Preview Ketua Umum" class="w-20 h-20 rounded-2xl object-cover border-2 border-gold-500 bg-obsidian-900 shrink-0">
                     <div class="flex-1 min-w-0">
@@ -1134,7 +1236,7 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                                 Hapus Foto
                             </button>
                         </div>
-                        <p class="text-[10px] text-zinc-500 mt-1">Otomatis dikompresi agar cepat dimuat di semua HP.</p>
+                        <p class="text-[10px] text-zinc-500 mt-1">Otomatis dikompresi & diarsipkan ke Google Drive.</p>
                     </div>
                 </div>
 
@@ -1182,7 +1284,6 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
             <form onsubmit="handleSaveOrganisasi(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
                 <input type="hidden" id="org-field-id">
 
-                <!-- Upload Foto Pengurus -->
                 <div class="flex items-center gap-4 bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200">
                     <img id="org-photo-preview" src="https://placehold.co/200x200/0D1210/E5C158?text=Foto" alt="Preview Pengurus" class="w-20 h-20 rounded-2xl object-cover border-2 border-gold-500 bg-obsidian-900 shrink-0">
                     <div class="flex-1 min-w-0">
@@ -1201,7 +1302,6 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </div>
                 </div>
 
-                <!-- Tingkat Hierarki Jabatan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-zinc-700 mb-1">Tingkat Hierarki <span class="text-red-500">*</span></label>
@@ -1324,13 +1424,13 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN PIN ADMIN, BUAT SANDI ANGGOTA & DATA PEMBUATAN AKUN -->
+    <!-- MODAL PENGATURAN PIN ADMIN, KEAMANAN API & GOOGLE SPREADSHEET -->
     <div id="modal-admin-settings" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-2.5 sm:p-4 pt-4 sm:pt-4">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[82vh] sm:max-h-[88vh] flex flex-col animate-fade-up border border-gold-500/30">
             <div class="bg-obsidian-950 text-white px-5 py-3.5 flex items-center justify-between shrink-0 border-b border-gold-500/30">
                 <div>
-                    <h3 class="font-serif font-bold text-base text-gold-400">Kelola Sandi & Akun Anggota</h3>
-                    <p class="text-[11px] text-zinc-400">Ubah sandi Admin, buat akun anggota, & lihat data pembuatan akun</p>
+                    <h3 class="font-serif font-bold text-base text-gold-400">Kelola Sandi, Keamanan & Akun Anggota</h3>
+                    <p class="text-[11px] text-zinc-400">Ubah sandi Admin, kunci rahasia Google Sheets, & buat akun anggota</p>
                 </div>
                 <button onclick="document.getElementById('modal-admin-settings').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
                     <i class="fas fa-times"></i>
@@ -1376,34 +1476,42 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                     </button>
                 </div>
 
-                <!-- Bagian 1B: Koneksi Google Spreadsheet Lintas HP (Agar Semua HP Anggota Masuk ke Admin) -->
+                <!-- Bagian 1B: Koneksi Google Spreadsheet + Google Drive + Secret Token -->
                 <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h4 class="font-bold text-xs text-zinc-900 flex items-center gap-1.5">
                             <i class="fas fa-cloud-upload-alt text-sky-600"></i>
-                            <span>Sinkronisasi Lintas HP (Google Spreadsheet)</span>
+                            <span>Sinkronisasi Lintas HP (Google Sheets & Drive)</span>
                         </h4>
                         <span id="gsheet-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-700">Belum Terhubung</span>
                     </div>
                     <p class="text-[11px] text-zinc-600 leading-relaxed">
-                        Sambungkan ke <strong>Google Spreadsheet</strong> agar setiap kali anggota menginput atau mengedit data dari HP mereka masing-masing, datanya langsung masuk ke database Admin.
+                        Sambungkan ke <strong>Google Spreadsheet & Drive</strong> agar data lintas HP masuk ke Admin serta foto anggota otomatis diarsipkan ke folder Google Drive.
                     </p>
                     <div>
-                        <label class="block text-[11px] font-semibold text-zinc-700 mb-1">URL Web App Google Apps Script</label>
+                        <label class="block text-[11px] font-semibold text-zinc-700 mb-1">URL Web App Google Apps Script (/exec)</label>
                         <input type="url" id="gsheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-zinc-300 bg-white rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-sky-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Kunci Rahasia Aplikasi (Secret API Token)</label>
+                        <input type="text" id="gsheet-secret-input" placeholder="FABILAN-SECRET-2026" class="w-full border border-zinc-300 bg-white rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-sky-600">
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <button type="button" onclick="openGsheetGuideModal()" class="px-3 py-2 bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fas fa-code"></i>
-                            <span>Lihat Kode & Cara Pasang</span>
+                            <span>Kode Apps Script</span>
                         </button>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" onclick="copyConnectedAppLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="Salin link aplikasi yang sudah membawa koneksi Spreadsheet untuk dikirim ke grup keluarga">
                                 <i class="fas fa-share-alt"></i>
-                                <span>Salin Link untuk HP Lain</span>
+                                <span>Salin Link Keluarga</span>
+                            </button>
+                            <button type="button" onclick="downloadPreconfiguredHtmlForGithub()" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="Unduh file index.html yang sudah tertanam link Google Sheets secara permanen untuk di-upload ke GitHub">
+                                <i class="fas fa-file-code"></i>
+                                <span>Unduh index.html Permanen</span>
                             </button>
                             <button type="button" onclick="syncCrossDeviceData(true)" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition">
-                                Tarik & Kirim Data
+                                Tarik & Kirim
                             </button>
                             <button type="button" onclick="saveGoogleSheetWebhook()" class="px-3.5 py-2 bg-obsidian-950 hover:bg-zinc-800 text-gold-400 rounded-xl text-xs font-bold transition">
                                 Simpan Link
@@ -1461,9 +1569,7 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
                                         <th class="py-2.5 px-3 text-center font-bold">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="member-accounts-table-body" class="divide-y divide-zinc-200">
-                                    <!-- Diisi otomatis oleh JavaScript -->
-                                </tbody>
+                                <tbody id="member-accounts-table-body" class="divide-y divide-zinc-200"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1505,13 +1611,13 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
         </div>
     </div>
 
-    <!-- MODAL PANDUAN & KODE GOOGLE APPS SCRIPT LINTAS HP -->
+    <!-- MODAL PANDUAN & KODE GOOGLE APPS SCRIPT LINTAS HP + GOOGLE DRIVE -->
     <div id="modal-gsheet-guide" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
             <div class="bg-obsidian-950 text-white px-5 py-4 flex items-center justify-between shrink-0 border-b border-gold-500/30">
                 <div>
-                    <h3 class="font-serif font-bold text-base text-gold-400">Cara Menyambungkan Semua HP ke Google Sheets</h3>
-                    <p class="text-[11px] text-zinc-400">Gratis selamanya & tersinkronisasi otomatis ke semua HP</p>
+                    <h3 class="font-serif font-bold text-base text-gold-400">Kode Google Sheets + Google Drive + Keamanan</h3>
+                    <p class="text-[11px] text-zinc-400">Foto otomatis tersimpan di Google Drive & aman dengan Secret Token</p>
                 </div>
                 <button onclick="document.getElementById('modal-gsheet-guide').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
                     <i class="fas fa-times"></i>
@@ -1519,98 +1625,78 @@ Wassalamu’alaikum Warahmatullahi Wabarakatuh.
             </div>
             <div class="p-5 overflow-y-auto space-y-3 text-xs text-zinc-700 flex-1">
                 <ol class="list-decimal pl-4 space-y-2 leading-relaxed">
-                    <li>Buka <strong>sheets.google.com</strong> di browser lalu buat <strong>Spreadsheet Baru</strong> (beri nama: <em>Database Silsilah FABILAN</em>).</li>
-                    <li>Klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
-                    <li>Hapus semua kode yang ada di editor Apps Script, lalu <strong>Salin & Tempel</strong> kode di bawah ini:</li>
+                    <li>Buka <strong>sheets.google.com</strong> &rarr; buat Spreadsheet baru &rarr; klik <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                    <li>Salin & tempel kode terbaru berikut (sudah mendukung <strong>Google Drive Foto</strong> & <strong>Secret Token</strong>):</li>
                 </ol>
 
                 <div class="relative">
-                    <textarea id="apps-script-code-box" readonly rows="10" class="w-full bg-zinc-900 text-emerald-300 font-mono text-[11px] p-3 rounded-xl border border-zinc-700 focus:outline-none">// ============================================================================
-// GOOGLE APPS SCRIPT - DATABASE SILSILAH FABILAN (FAMILY WASJAN BIN DAKLAN)
-// ============================================================================
+                    <textarea id="apps-script-code-box" readonly rows="10" class="w-full bg-zinc-900 text-emerald-300 font-mono text-[11px] p-3 rounded-xl border border-zinc-700 focus:outline-none">// GOOGLE APPS SCRIPT - FABILAN (SHEETS + GOOGLE DRIVE + SECRET TOKEN)
+var SECRET_TOKEN = 'FABILAN-SECRET-2026';
+
+function getOrCreatePhotoFolder_() {
+  var folders = DriveApp.getFoldersByName('FABILAN_Foto_Keluarga');
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('FABILAN_Foto_Keluarga');
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return folder;
+}
+
+function saveBase64PhotoToDrive_(base64Str, prefixName) {
+  if (!base64Str || base64Str.indexOf('data:image/') !== 0) return base64Str || '';
+  try {
+    var parts = base64Str.split(',');
+    var mimeMatch = parts[0].match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
+    var mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    var bytes = Utilities.base64Decode(parts[1]);
+    var blob = Utilities.newBlob(bytes, mimeType, prefixName + '_' + Date.now() + '.jpg');
+    var folder = getOrCreatePhotoFolder_();
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return 'https://lh3.googleusercontent.com/d/' + file.getId();
+  } catch (err) {
+    return base64Str;
+  }
+}
+
 function doGet(e) {
+  var token = (e && e.parameter && e.parameter.token) ? e.parameter.token : '';
+  if (SECRET_TOKEN && token && token !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'unauthorized' })).setMimeType(ContentService.MimeType.JSON);
+  }
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var dbSheet = ss.getSheetByName('DB_SYSTEM') || ss.insertSheet('DB_SYSTEM');
   var raw = dbSheet.getRange('A1').getValue();
-  var output = raw ? raw : JSON.stringify({ status: 'empty' });
-  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(raw || JSON.stringify({ status: 'empty' })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var rawPayload = e.postData.contents;
-  var data = JSON.parse(rawPayload);
+  var data = JSON.parse(e.postData.contents);
+  if (SECRET_TOKEN && data.secretToken !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'unauthorized' })).setMimeType(ContentService.MimeType.JSON);
+  }
 
-  // 1. Simpan snapshot utuh untuk sinkronisasi real-time antar-HP
-  var dbSheet = ss.getSheetByName('DB_SYSTEM') || ss.insertSheet('DB_SYSTEM');
-  dbSheet.getRange('A1').setValue(rawPayload);
-  dbSheet.getRange('A2').setValue('Terakhir Sinkron: ' + new Date().toLocaleString('id-ID'));
-
-  // 2. Tuliskan ke Sheet "Data_Anggota" dalam bentuk tabel rapi
+  // Konversi foto Base64 menjadi link Google Drive agar sel Spreadsheet super ringan
   if (Array.isArray(data.members)) {
-    var memberSheet = ss.getSheetByName('Data_Anggota') || ss.insertSheet('Data_Anggota');
-    memberSheet.clear();
-    var headers = ['No', 'ID Anggota', 'Nama Lengkap', 'L/P', 'Bin / Binti', 'Tingkat Generasi', 'Anak Ke-', 'Suami / Istri', 'Status', 'Alamat / Domisili', 'No. HP / WA', 'Tgl Wafat', 'Lokasi Makam', 'Catatan', 'Dicatat Oleh'];
-    memberSheet.appendRow(headers);
-    memberSheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0D1210').setFontColor('#E5C158');
-
-    var genMap = {};
-    if (Array.isArray(data.generations)) {
-      data.generations.forEach(function(g) { genMap[g.id] = g.title; });
-    }
-
-    data.members.forEach(function(m, idx) {
-      memberSheet.appendRow([
-        idx + 1, m.id || '', m.name || '', m.gender || '', m.binText || '',
-        genMap[m.generationId] || m.generationId || '', m.birthOrder || 1,
-        m.spouse || '', m.status === 'deceased' ? 'Ahli Kubur' : 'Masih Hidup',
-        m.address || '', m.phone || '', m.deathDate || '', m.graveLocation || '',
-        m.notes || '', m.createdBy || ''
-      ]);
+    data.members.forEach(function(m) {
+      if (m.photo && m.photo.indexOf('data:image/') === 0) {
+        m.photo = saveBase64PhotoToDrive_(m.photo, 'anggota_' + (m.id || 'mbr'));
+      }
     });
-    // 3. Tuliskan Sheet Khusus "Ahli_Kubur" (Daftar Manual Terpisah untuk Doa Keluarga)
-    var deceasedSheet = ss.getSheetByName('Ahli_Kubur') || ss.insertSheet('Ahli_Kubur');
-    deceasedSheet.clear();
-    var decHeaders = ['No', 'Nama Ahli Kubur', 'Bin / Binti', 'Nama Orang Tua', 'Dicatat Oleh'];
-    deceasedSheet.appendRow(decHeaders);
-    deceasedSheet.getRange(1, 1, 1, decHeaders.length).setFontWeight('bold').setBackground('#062C22').setFontColor('#F5E1A4');
-
-    var manualDeceased = Array.isArray(data.ahliKubur) ? data.ahliKubur : [];
-    manualDeceased.forEach(function(d, idx) {
-      deceasedSheet.appendRow([
-        idx + 1, d.name || '', d.relation === 'binti' ? 'Binti' : 'Bin',
-        d.parentName || '-', d.createdBy || '-'
-      ]);
-    });
-
-    // 3B. Tuliskan Sheet Khusus "Data_Generasi" (Catatan Generasi Manual Terpisah)
-    var genManualSheet = ss.getSheetByName('Data_Generasi') || ss.insertSheet('Data_Generasi');
-    genManualSheet.clear();
-    var gmHeaders = ['No', 'Tingkatan Generasi', 'Nama Anggota', 'Keterangan / Nasab', 'Dicatat Oleh'];
-    genManualSheet.appendRow(gmHeaders);
-    genManualSheet.getRange(1, 1, 1, gmHeaders.length).setFontWeight('bold').setBackground('#1E1B4B').setFontColor('#FDE68A');
-
-    var manualGens = Array.isArray(data.generasiManual) ? data.generasiManual : [];
-    manualGens.forEach(function(gm, idx) {
-      genManualSheet.appendRow([
-        idx + 1, gm.level || '', gm.name || '', gm.notes || '-', gm.createdBy || '-'
-      ]);
+  }
+  if (data.sambutanKetua && data.sambutanKetua.photo && data.sambutanKetua.photo.indexOf('data:image/') === 0) {
+    data.sambutanKetua.photo = saveBase64PhotoToDrive_(data.sambutanKetua.photo, 'ketua_umum');
+  }
+  if (Array.isArray(data.organisasi)) {
+    data.organisasi.forEach(function(o) {
+      if (o.photo && o.photo.indexOf('data:image/') === 0) {
+        o.photo = saveBase64PhotoToDrive_(o.photo, 'pengurus_' + (o.id || 'org'));
+      }
     });
   }
 
-  // 4. Tuliskan Sheet "Akun_Anggota" untuk pantauan akun & sandi buatan Admin
-  if (Array.isArray(data.accounts)) {
-    var accSheet = ss.getSheetByName('Akun_Anggota') || ss.insertSheet('Akun_Anggota');
-    accSheet.clear();
-    var accHeaders = ['No', 'Username Anggota', 'Sandi Login', 'Tanggal Dibuat'];
-    accSheet.appendRow(accHeaders);
-    accSheet.getRange(1, 1, 1, accHeaders.length).setFontWeight('bold').setBackground('#1F2937').setFontColor('#FFFFFF');
-
-    data.accounts.forEach(function(a, idx) {
-      accSheet.appendRow([idx + 1, a.username || '', a.pin || '', a.createdAt || '-']);
-    });
-  }
-
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var dbSheet = ss.getSheetByName('DB_SYSTEM') || ss.insertSheet('DB_SYSTEM');
+  dbSheet.getRange('A1').setValue(JSON.stringify(data));
+  dbSheet.getRange('A2').setValue('Terakhir Sinkron: ' + new Date().toLocaleString('id-ID'));
   return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
 }</textarea>
                     <button type="button" onclick="copyAppsScriptCode()" class="mt-2 w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
@@ -1619,10 +1705,9 @@ function doPost(e) {
                     </button>
                 </div>
 
-                <ol start="4" class="list-decimal pl-4 space-y-2 leading-relaxed">
-                    <li>Klik tombol biru <strong>Terapkan (Deploy) &rarr; Deployment Baru (New deployment)</strong>.</li>
-                    <li>Pilih jenis <strong>Aplikasi Web (Web app)</strong>, pada bagian <em>Yang memiliki akses (Who has access)</em> pilih <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
-                    <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempelkan ke kolom <em>URL Web App Google Apps Script</em> di pengaturan ini, lalu klik <strong>Simpan Link</strong>.</li>
+                <ol start="3" class="list-decimal pl-4 space-y-2 leading-relaxed">
+                    <li>Klik <strong>Terapkan &rarr; Deployment Baru &rarr; Aplikasi Web &rarr; Yang memiliki akses: Siapa saja (Anyone) &rarr; Terapkan</strong>.</li>
+                    <li>Salin URL <code>/exec</code>, tempel ke kolom di atas, lalu klik <strong>Simpan Link</strong>.</li>
                 </ol>
             </div>
         </div>
@@ -1630,7 +1715,7 @@ function doPost(e) {
 
 
     <!-- =====================================================================
-         SCRIPT UTAMA: FIREBASE REAL-TIME SYNC, BAGAN, GENERASI & AHLI KUBUR
+         SCRIPT UTAMA: CLOUD SYNC, KALKULATOR NASAB, DOA TAHLIL, & SILSILAH
          ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1655,8 +1740,11 @@ function doPost(e) {
         let adminUsername = 'admin';
         let adminPinCode = 'admin2026';
         let memberPinCode = 'wasjan2026';
+        // Konfigurasi Bawaan Permanen (Otomatis terisi saat Admin mengunduh index.html Permanen)
         const DEFAULT_GSHEET_WEBHOOK = '';
-        let googleSheetWebhookUrl = '';
+        const DEFAULT_GSHEET_SECRET = 'FABILAN-SECRET-2026';
+        let googleSheetWebhookUrl = DEFAULT_GSHEET_WEBHOOK;
+        let googleSheetSecretToken = DEFAULT_GSHEET_SECRET;
         let autoSyncIntervalId = null;
 
         let currentSession = { role: 'guest', memberId: null, displayName: 'Tamu' };
@@ -1735,16 +1823,186 @@ function doPost(e) {
             { id: 'org-5', level: 3, order: 2, position: 'Bendahara Umum', name: 'Bendahara FABILAN', phone: '', notes: 'Keuangan & Kas Sosial Keluarga', photo: '', createdBy: 'Admin' }
         ];
 
-        const ORG_LEVEL_TITLES = {
-            1: 'Dewan Penasihat & Pembina',
-            2: 'Pimpinan Utama (Ketua & Wakil Ketua)',
-            3: 'Kesekretariatan & Kebendaharaan',
-            4: 'Koordinator Bidang & Seksi',
-            5: 'Anggota Kepengurusan'
+        // =====================================================================
+        // FITUR BARU: KALKULATOR HUBUNGAN KEKERABATAN (CEK NASAB & SAPAAN)
+        // =====================================================================
+        window.openKinshipModal = function() {
+            const selA = document.getElementById('kinship-person-a');
+            const selB = document.getElementById('kinship-person-b');
+            if (!selA || !selB) return;
+
+            if (allMembers.length < 2) {
+                showToast("Minimal perlu 2 anggota di bagan silsilah untuk membandingkan nasab.", "warning");
+            }
+
+            const sorted = [...allMembers].sort((a, b) => a.name.localeCompare(b.name));
+            const optionsHtml = sorted.map(m => `<option value="${m.id}">${escapeHtml(m.name)} ${m.binText ? '(' + escapeHtml(m.binText) + ')' : ''}</option>`).join('');
+            selA.innerHTML = optionsHtml;
+            selB.innerHTML = optionsHtml;
+
+            const selfMbr = findCurrentMemberSelfProfile();
+            if (selfMbr) {
+                selA.value = selfMbr.id;
+            } else if (sorted.length > 1) {
+                selA.selectedIndex = 1;
+            }
+            selB.selectedIndex = 0;
+
+            calculateKinshipRelation();
+            document.getElementById('modal-kinship').classList.remove('hidden');
+        };
+
+        function getAncestryChain(memberId) {
+            const chain = [];
+            const visited = new Set();
+            let currId = memberId;
+            while (currId && !visited.has(currId)) {
+                visited.add(currId);
+                const m = allMembers.find(x => x.id === currId);
+                if (!m) break;
+                chain.push(m);
+                currId = m.parentId;
+            }
+            return chain; // index 0 = diri sendiri, 1 = orang tua, 2 = kakek/nenek, dst.
+        }
+
+        window.calculateKinshipRelation = function() {
+            const idA = document.getElementById('kinship-person-a')?.value;
+            const idB = document.getElementById('kinship-person-b')?.value;
+            const box = document.getElementById('kinship-result-box');
+            if (!box || !idA || !idB) return;
+
+            const personA = allMembers.find(m => m.id === idA);
+            const personB = allMembers.find(m => m.id === idB);
+            if (!personA || !personB) return;
+
+            if (idA === idB) {
+                box.innerHTML = `<div class="text-center py-2 font-bold text-zinc-700">Anda memilih orang yang sama (<strong>${escapeHtml(personA.name)}</strong>). Silakan pilih kerabat yang berbeda di kolom kedua.</div>`;
+                return;
+            }
+
+            const chainA = getAncestryChain(idA);
+            const chainB = getAncestryChain(idB);
+
+            let commonAncestor = null;
+            let distA = -1;
+            let distB = -1;
+
+            for (let i = 0; i < chainA.length; i++) {
+                const idxInB = chainB.findIndex(x => x.id === chainA[i].id);
+                if (idxInB !== -1) {
+                    commonAncestor = chainA[i];
+                    distA = i;
+                    distB = idxInB;
+                    break;
+                }
+            }
+
+            if (!commonAncestor) {
+                box.innerHTML = `
+                    <div class="text-center space-y-1.5 py-2">
+                        <p class="font-bold text-amber-800">Jalur Nasab Belum Tersambung di Bagan</p>
+                        <p class="text-zinc-600">Pastikan kolom <em>Orang Tua di Bagan</em> pada <strong>${escapeHtml(personA.name)}</strong> dan <strong>${escapeHtml(personB.name)}</strong> sudah dipilih agar garis keturunan terhubung.</p>
+                    </div>`;
+                return;
+            }
+
+            const isMaleB = personB.gender === 'L';
+            let relationTitle = '';
+            let greetingSuggestion = '';
+
+            if (distA === 0 && distB === 1) {
+                relationTitle = isMaleB ? 'Anak Kandung (Putra)' : 'Anak Kandung (Putri)';
+                greetingSuggestion = `Panggil dengan sebutan: <strong>Nak / Ananda ${escapeHtml(personB.name)}</strong>`;
+            } else if (distA === 1 && distB === 0) {
+                relationTitle = isMaleB ? 'Ayah Kandung (Bapak)' : 'Ibu Kandung';
+                greetingSuggestion = `Panggil dengan sebutan: <strong>${isMaleB ? 'Bapak / Ayah' : 'Ibu / Emak'}</strong>`;
+            } else if (distA === 0 && distB === 2) {
+                relationTitle = 'Cucu Kandung';
+                greetingSuggestion = `Panggil dengan sebutan: <strong>Cucu / Le / Nduk</strong>`;
+            } else if (distA === 2 && distB === 0) {
+                relationTitle = isMaleB ? 'Kakek (Mbah Kakung)' : 'Nenek (Mbah Putri)';
+                greetingSuggestion = `Panggil dengan sebutan: <strong>${isMaleB ? 'Mbah Kakung / Kakek' : 'Mbah Putri / Nenek'}</strong>`;
+            } else if (distA === 0 && distB >= 3) {
+                const genTerms = { 3: 'Cicit', 4: 'Piut', 5: 'Anggas', 6: 'Wareng' };
+                relationTitle = `${genTerms[distB] || 'Keturunan Tingkat ke-' + distB}`;
+                greetingSuggestion = `Keturunan langsung (${distB} tingkat di bawah ${escapeHtml(personA.name)})`;
+            } else if (distB === 0 && distA >= 3) {
+                const ancTerms = { 3: 'Mbah Buyut', 4: 'Mbah Canggah', 5: 'Mbah Wareng' };
+                relationTitle = `${ancTerms[distA] || 'Leluhur Tingkat ke-' + distA}`;
+                greetingSuggestion = `Panggil dengan sebutan: <strong>${ancTerms[distA] || 'Mbah / Leluhur'}</strong>`;
+            } else if (distA === 1 && distB === 1) {
+                const older = (personB.birthOrder || 1) < (personA.birthOrder || 1);
+                relationTitle = older ? (isMaleB ? 'Kakak Laki-laki (Mas)' : 'Kakak Perempuan (Mbak)') : 'Adik Kandung';
+                greetingSuggestion = older ? `Panggil: <strong>${isMaleB ? 'Mas / Kang / Kakak' : 'Mbak / Teteh / Kakak'}</strong>` : `Panggil: <strong>Adik ${escapeHtml(personB.name)}</strong>`;
+            } else if (distA === 2 && distB === 1) {
+                // Orang tua A adalah saudara dari B
+                const parentA = chainA[1];
+                const isOlderThanParent = (personB.birthOrder || 1) < (parentA.birthOrder || 1);
+                relationTitle = isOlderThanParent
+                    ? (isMaleB ? 'Pakde (Kakak dari Orang Tua)' : 'Bude (Kakak dari Orang Tua)')
+                    : (isMaleB ? 'Paman / Om (Adik dari Orang Tua)' : 'Bibi / Tante (Adik dari Orang Tua)');
+                greetingSuggestion = `Panggil dengan sebutan: <strong>${isOlderThanParent ? (isMaleB ? 'Pakde / Wak' : 'Bude / Wak') : (isMaleB ? 'Paman / Om / Lik' : 'Bibi / Tante / Bulik')}</strong>`;
+            } else if (distA === 1 && distB === 2) {
+                relationTitle = 'Keponakan (Anak dari Saudara Kandung)';
+                greetingSuggestion = `Panggil dengan sebutan: <strong>Keponakan / Nak</strong>`;
+            } else if (distA === 2 && distB === 2) {
+                relationTitle = 'Saudara Sepupu (Misanan)';
+                greetingSuggestion = `Panggil: <strong>Mas / Mbak / Adik Sepupu</strong>`;
+            } else if (distA === 3 && distB === 3) {
+                relationTitle = 'Saudara Sepupu Dua Kali (Mindhoan)';
+                greetingSuggestion = `Panggil: <strong>Mas / Mbak / Adik (Sepupu 2x)</strong>`;
+            } else if (distA > distB) {
+                const diff = distA - distB;
+                relationTitle = diff === 1
+                    ? (isMaleB ? 'Pakde / Paman Sepupu' : 'Bude / Bibi Sepupu')
+                    : (isMaleB ? 'Mbah / Eyang (Jalur Sepupu)' : 'Mbah / Eyang Putri (Jalur Sepupu)');
+                greetingSuggestion = diff === 1
+                    ? `Panggil: <strong>${isMaleB ? 'Pakde / Om / Paman' : 'Bude / Tante / Bibi'}</strong>`
+                    : `Panggil: <strong>${isMaleB ? 'Mbah Kakung / Eyang' : 'Mbah Putri / Eyang'}</strong>`;
+            } else {
+                const diff = distB - distA;
+                relationTitle = diff === 1 ? 'Keponakan (Jalur Sepupu)' : `Cucu Keponakan (${diff} tingkat di bawah)`;
+                greetingSuggestion = `Panggil: <strong>Keponakan / Nak</strong>`;
+            }
+
+            const pathAText = chainA.slice(0, distA + 1).map(x => x.name).join(' → ');
+            const pathBText = chainB.slice(0, distB + 1).map(x => x.name).join(' → ');
+
+            box.innerHTML = `
+                <div class="bg-obsidian-950 text-white rounded-xl p-3.5 text-center border border-gold-500/40">
+                    <span class="block text-[10px] uppercase tracking-widest text-gold-400 font-bold">Hubungan Kekerabatan</span>
+                    <p class="font-serif text-base sm:text-lg font-extrabold text-white mt-0.5">
+                        ${escapeHtml(personB.name)} adalah <span class="text-gold-300 underline">${relationTitle}</span> dari ${escapeHtml(personA.name)}
+                    </p>
+                    <p class="text-xs text-emerald-300 mt-1.5">${greetingSuggestion}</p>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-zinc-200 space-y-1.5 text-[11px]">
+                    <div><span class="font-bold text-gold-700">Leluhur Pertemuan:</span> <strong>${escapeHtml(commonAncestor.name)}</strong></div>
+                    <div class="text-zinc-600"><span class="font-semibold text-zinc-800">Jalur ${escapeHtml(personA.name)}:</span> ${escapeHtml(pathAText)}</div>
+                    <div class="text-zinc-600"><span class="font-semibold text-zinc-800">Jalur ${escapeHtml(personB.name)}:</span> ${escapeHtml(pathBText)}</div>
+                </div>
+            `;
         };
 
         // =====================================================================
-        // RENDER & KELOLA STRUKTUR ORGANISASI BERBENTUK BAGAN (DENGAN UPLOAD FOTO)
+        // FITUR BARU: MODAL BACAAN DOA ZIARAH & TAHLIL RINGKAS
+        // =====================================================================
+        window.openTahlilDoaModal = function() {
+            const chipEl = document.getElementById('tahlil-deceased-names-chip');
+            if (chipEl) {
+                if (ahliKuburList.length > 0) {
+                    const names = ahliKuburList.map(d => `${escapeHtml(d.name)} ${d.relation === 'binti' ? 'binti' : 'bin'} ${escapeHtml(d.parentName || '-')}`).join(', ');
+                    chipEl.innerHTML = `<strong>Khususon Ahli Kubur Tercatat (${ahliKuburList.length}):</strong> ${names}.`;
+                } else {
+                    chipEl.innerHTML = `<em>Belum ada nama ahli kubur yang ditambahkan di daftar.</em>`;
+                }
+            }
+            document.getElementById('modal-tahlil-doa').classList.remove('hidden');
+        };
+
+        // =====================================================================
+        // RENDER & KELOLA STRUKTUR ORGANISASI BERBENTUK BAGAN
         // =====================================================================
         window.zoomOrgChart = function(delta) {
             orgZoomLevel = Math.min(1.6, Math.max(0.45, +(orgZoomLevel + delta).toFixed(2)));
@@ -1817,7 +2075,6 @@ function doPost(e) {
                     </li>`;
                 }
 
-                // Jika lebih dari 1 pengurus di tingkat yang sama, tampilkan sejajar dengan cabang penghubung
                 const middleIndex = Math.floor((currentGroup.items.length - 1) / 2);
                 return currentGroup.items.map((item, idx) => `
                     <li>
@@ -1980,7 +2237,7 @@ function doPost(e) {
         };
 
         // =====================================================================
-        // RENDER & KELOLA SAMBUTAN KETUA UMUM (DENGAN UPLOAD FOTO)
+        // RENDER & KELOLA SAMBUTAN KETUA UMUM
         // =====================================================================
         function renderSambutanView() {
             const photoEl = document.getElementById('sambutan-ketua-photo');
@@ -2127,12 +2384,17 @@ function doPost(e) {
         }
 
         // =====================================================================
-        // SINKRONISASI LINTAS HP (GOOGLE SPREADSHEET WEBHOOK)
+        // SINKRONISASI LINTAS HP (GOOGLE SPREADSHEET WEBHOOK + SECRET TOKEN)
         // =====================================================================
         function bootstrapWebhookFromUrl() {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const syncParam = params.get('sync') || params.get('webhook');
+                const tokenParam = params.get('token');
+                if (tokenParam) {
+                    googleSheetSecretToken = decodeURIComponent(tokenParam).trim();
+                    localStorage.setItem('fabilan_gsheet_token', googleSheetSecretToken);
+                }
                 if (syncParam) {
                     const decoded = decodeURIComponent(syncParam).trim();
                     if (decoded.startsWith('https://script.google.com/')) {
@@ -2157,18 +2419,105 @@ function doPost(e) {
             return saved;
         }
 
+        // =====================================================================
+        // UNDUH FILE INDEX.HTML DENGAN LINK GOOGLE SHEETS TERTANAM PERMANEN
+        // =====================================================================
+        window.downloadPreconfiguredHtmlForGithub = async function() {
+            const activeUrl = getActiveWebhookUrl();
+            if (!activeUrl) {
+                showToast("Tempel & Simpan dulu URL Web App Google Apps Script (/exec) di kolom atas!", "warning");
+                return;
+            }
+            const activeToken = (googleSheetSecretToken || DEFAULT_GSHEET_SECRET || 'FABILAN-SECRET-2026').trim();
+            try {
+                // Ambil sumber asli halaman agar struktur HTML bersih tanpa duplikasi DOM
+                let rawSource = '';
+                try {
+                    const resp = await fetch(window.location.href, { cache: 'no-store' });
+                    if (resp.ok) {
+                        rawSource = await resp.text();
+                    }
+                } catch (fetchErr) {
+                    rawSource = '';
+                }
+
+                if (!rawSource || !rawSource.includes('DEFAULT_GSHEET_WEBHOOK')) {
+                    const clonedDoc = document.documentElement.cloneNode(true);
+                    // Bersihkan isi kontainer dinamis sebelum serialisasi
+                    ['silsilah-org-tree', 'semuaanggota-grid-container', 'generasi-table-body', 'ahlikubur-table-body', 'organisasi-board-container', 'toast-container'].forEach(id => {
+                        const el = clonedDoc.querySelector('#' + id);
+                        if (el) el.innerHTML = '';
+                    });
+                    const loginScr = clonedDoc.querySelector('#login-screen');
+                    const mainApp = clonedDoc.querySelector('#main-app');
+                    if (loginScr) loginScr.classList.remove('hidden');
+                    if (mainApp) {
+                        mainApp.classList.add('hidden');
+                        mainApp.classList.remove('flex');
+                    }
+                    clonedDoc.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
+                    rawSource = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+                }
+
+                let fullHtml = rawSource.replace(
+                    /const DEFAULT_GSHEET_WEBHOOK\s*=\s*['"][^'"]*['"];/,
+                    `const DEFAULT_GSHEET_WEBHOOK = '${activeUrl.replace(/'/g, "\\'")}';`
+                );
+                fullHtml = fullHtml.replace(
+                    /const DEFAULT_GSHEET_SECRET\s*=\s*['"][^'"]*['"];/,
+                    `const DEFAULT_GSHEET_SECRET = '${activeToken.replace(/'/g, "\\'")}';`
+                );
+
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast("File index.html permanen berhasil diunduh! Upload file ini ke GitHub Anda agar semua HP langsung terhubung.", "success");
+            } catch (err) {
+                console.error("Gagal membuat index.html permanen:", err);
+                showToast("Gagal membuat file index.html permanen.", "error");
+            }
+        };
+
+        function fallbackCopyTextToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.left = '-9999px';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            tempInput.remove();
+            return copied;
+        }
+
         window.copyConnectedAppLink = function() {
             const activeUrl = getActiveWebhookUrl();
             if (!activeUrl) {
                 showToast("Simpan dulu URL Web App Google Apps Script di atas sebelum menyalin link!", "warning");
                 return;
             }
-            const shareUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(activeUrl)}`;
-            navigator.clipboard?.writeText(shareUrl).then(() => {
+            const tokenPart = googleSheetSecretToken ? `&token=${encodeURIComponent(googleSheetSecretToken)}` : '';
+            const shareUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(activeUrl)}${tokenPart}`;
+            if (fallbackCopyTextToClipboard(shareUrl)) {
                 showToast("Link aplikasi terhubung berhasil disalin! Bagikan link ini ke grup WA keluarga.", "success");
-            }).catch(() => {
-                prompt("Salin link berikut dan bagikan ke grup keluarga:", shareUrl);
-            });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    showToast("Link aplikasi terhubung berhasil disalin! Bagikan link ini ke grup WA keluarga.", "success");
+                }).catch(() => {
+                    showToast("Gagal menyalin otomatis. Silakan salin URL dari bilah alamat browser.", "warning");
+                });
+            }
         };
 
         window.syncCrossDeviceData = async function(isManual = false) {
@@ -2188,10 +2537,26 @@ function doPost(e) {
                     return;
                 }
 
-                // 1. Tarik data terbaru dari Google Spreadsheet
-                const res = await fetch(webhookUrl, { method: 'GET' });
+                const fetchUrl = googleSheetSecretToken
+                    ? `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(googleSheetSecretToken)}`
+                    : webhookUrl;
+
+                const res = await fetch(fetchUrl, { method: 'GET' });
                 if (res.ok) {
-                    const remoteData = await res.json();
+                    const rawText = await res.text();
+                    let remoteData = null;
+                    try {
+                        remoteData = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        remoteData = null;
+                    }
+
+                    if (remoteData && remoteData.status === 'unauthorized') {
+                        updateCloudBadge(false, "Token Keamanan Tidak Cocok");
+                        if (isManual) showToast("Kunci Rahasia (Secret Token) tidak cocok dengan Google Apps Script.", "error");
+                        return;
+                    }
+
                     if (remoteData && Array.isArray(remoteData.members) && remoteData.members.length > 0) {
                         const mergedMap = new Map();
                         remoteData.members.forEach(m => mergedMap.set(m.id, m));
@@ -2215,24 +2580,6 @@ function doPost(e) {
                                     akMap.set(item.id, item);
                                 }
                             });
-                            ahliKuburList = Array.from(akMap.values());
-                        } else if (Array.isArray(remoteData.members)) {
-                            const akMap = new Map();
-                            ahliKuburList.forEach(item => akMap.set(item.id, item));
-                            if (akMap.size === 0) {
-                                remoteData.members.filter(m => m.status === 'deceased').forEach(m => {
-                                    const raw = (m.binText || '').trim();
-                                    const isBinti = /^binti\s+/i.test(raw) || m.gender === 'P';
-                                    const pName = raw.replace(/^(bin|binti)\s+/i, '').trim() || '-';
-                                    akMap.set('ak-' + m.id, {
-                                        id: 'ak-' + m.id,
-                                        name: m.name,
-                                        relation: isBinti ? 'binti' : 'bin',
-                                        parentName: pName,
-                                        createdBy: m.createdBy || 'Admin'
-                                    });
-                                });
-                            }
                             ahliKuburList = Array.from(akMap.values());
                         }
                         if (Array.isArray(remoteData.generasiManual) && remoteData.generasiManual.length > 0) {
@@ -2275,7 +2622,6 @@ function doPost(e) {
                     }
                 }
 
-                // 2. Dorong data terbaru ke Google Spreadsheet
                 await pushDataToGoogleSheet();
 
                 updateCloudBadge(true, "Tersinkron Lintas HP");
@@ -2297,6 +2643,7 @@ function doPost(e) {
             if (!webhookUrl) return;
             try {
                 const payload = {
+                    secretToken: googleSheetSecretToken || 'FABILAN-SECRET-2026',
                     members: allMembers,
                     ahliKubur: ahliKuburList,
                     generasiManual: generasiManualList,
@@ -2332,11 +2679,13 @@ function doPost(e) {
             const savedAdminPin = localStorage.getItem('fabilan_admin_pin');
             const savedMemberPin = localStorage.getItem('fabilan_member_pin');
             const savedWebhook = localStorage.getItem('fabilan_gsheet_webhook');
+            const savedToken = localStorage.getItem('fabilan_gsheet_token');
 
             if (savedAdminUser) adminUsername = savedAdminUser;
             if (savedAdminPin) adminPinCode = savedAdminPin;
             if (savedMemberPin) memberPinCode = savedMemberPin;
             if (savedWebhook) googleSheetWebhookUrl = savedWebhook;
+            if (savedToken) googleSheetSecretToken = savedToken;
             if (savedAccounts) memberAccounts = JSON.parse(savedAccounts);
             if (savedSambutan) {
                 try { sambutanKetuaData = JSON.parse(savedSambutan); } catch (e) {}
@@ -2401,6 +2750,7 @@ function doPost(e) {
             localStorage.setItem('fabilan_admin_pin', adminPinCode);
             localStorage.setItem('fabilan_member_pin', memberPinCode);
             localStorage.setItem('fabilan_gsheet_webhook', googleSheetWebhookUrl);
+            localStorage.setItem('fabilan_gsheet_token', googleSheetSecretToken);
         }
 
         function updateCloudBadge(connected, text) {
@@ -2428,6 +2778,7 @@ function doPost(e) {
                     if (data.adminUsername) adminUsername = data.adminUsername;
                     if (data.adminPin) adminPinCode = data.adminPin;
                     if (data.memberPin) memberPinCode = data.memberPin;
+                    if (data.googleSheetSecretToken) googleSheetSecretToken = data.googleSheetSecretToken;
                     if (data.googleSheetWebhookUrl) {
                         const isNewWebhook = !getActiveWebhookUrl();
                         googleSheetWebhookUrl = data.googleSheetWebhookUrl;
@@ -2466,6 +2817,7 @@ function doPost(e) {
                         adminUsername: adminUsername,
                         adminPin: adminPinCode,
                         memberPin: memberPinCode,
+                        googleSheetSecretToken: googleSheetSecretToken,
                         memberAccounts: memberAccounts,
                         generationLevels: generationLevels,
                         sambutanKetua: sambutanKetuaData,
@@ -2475,7 +2827,6 @@ function doPost(e) {
                 }
             }, (err) => console.error("Settings snapshot error:", err));
 
-            // Listener khusus koleksi akun anggota agar setiap akun tersimpan permanen di Cloud
             const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'member_accounts');
             onSnapshot(accountsCol, (snap) => {
                 if (!snap.empty) {
@@ -2517,7 +2868,6 @@ function doPost(e) {
                 refreshAllUI();
             }, (err) => console.warn("Members snapshot error:", err));
 
-            // Listener khusus koleksi Ahli Kubur Manual (Terpisah dari Bagan Silsilah & tidak menimpa data lokal)
             const ahliKuburCol = collection(db, 'artifacts', appId, 'public', 'data', 'ahli_kubur');
             onSnapshot(ahliKuburCol, async (snapshot) => {
                 if (snapshot.empty) {
@@ -2544,7 +2894,6 @@ function doPost(e) {
                 refreshAllUI();
             }, (err) => console.warn("Ahli Kubur snapshot error:", err));
 
-            // Listener khusus koleksi Generasi Manual (Terpisah dari Bagan Silsilah)
             const genManualCol = collection(db, 'artifacts', appId, 'public', 'data', 'generasi_manual');
             onSnapshot(genManualCol, async (snapshot) => {
                 if (snapshot.empty) {
@@ -2586,7 +2935,7 @@ function doPost(e) {
         }
 
         // =====================================================================
-        // PERSISTENCE HELPER (SIMPAN ANGGOTA, GENERASI & PENGATURAN)
+        // PERSISTENCE HELPER
         // =====================================================================
         async function persistMemberData(memberObj, isNew = false) {
             memberObj.updatedAt = Date.now();
@@ -2688,6 +3037,7 @@ function doPost(e) {
                         adminPin: adminPinCode,
                         memberPin: memberPinCode,
                         googleSheetWebhookUrl: googleSheetWebhookUrl,
+                        googleSheetSecretToken: googleSheetSecretToken,
                         memberAccounts: memberAccounts,
                         generationLevels: generationLevels,
                         sambutanKetua: sambutanKetuaData,
@@ -2728,8 +3078,38 @@ function doPost(e) {
         }
 
         // =====================================================================
-        // AUTENTIKASI LOGIN & HAK AKSES (ANGGOTA, ADMIN, TAMU)
+        // AUTENTIKASI LOGIN & FITUR INGAT SAYA DI HP INI
         // =====================================================================
+        function saveRememberedSession(sessionObj) {
+            try {
+                localStorage.setItem('fabilan_remembered_session_v1', JSON.stringify(sessionObj));
+            } catch (e) {}
+        }
+
+        function clearRememberedSession() {
+            try {
+                localStorage.removeItem('fabilan_remembered_session_v1');
+            } catch (e) {}
+        }
+
+        function tryRestoreRememberedSession() {
+            try {
+                const raw = localStorage.getItem('fabilan_remembered_session_v1');
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.role || !saved.displayName) return false;
+                currentSession = {
+                    role: saved.role,
+                    memberId: saved.memberId || null,
+                    displayName: saved.displayName
+                };
+                enterMainApp('sambutan');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         window.switchLoginRole = function(role) {
             const tabMember = document.getElementById('tab-role-member');
             const tabAdmin = document.getElementById('tab-role-admin');
@@ -2768,6 +3148,7 @@ function doPost(e) {
         window.loginAsMember = function() {
             const uname = (document.getElementById('member-name-input')?.value || '').trim();
             const pin = (document.getElementById('member-pin-input')?.value || '').trim();
+            const rememberMe = document.getElementById('member-remember-me')?.checked;
 
             if (!uname) {
                 showToast("Masukkan Username Anggota terlebih dahulu.", "warning");
@@ -2794,6 +3175,11 @@ function doPost(e) {
                 memberId: linkedMember ? linkedMember.id : null,
                 displayName: matchedAccount ? matchedAccount.username : uname
             };
+            if (rememberMe) {
+                saveRememberedSession(currentSession);
+            } else {
+                clearRememberedSession();
+            }
             enterMainApp();
             showToast(`Selamat datang, ${currentSession.displayName}!`, "success");
         };
@@ -2801,6 +3187,7 @@ function doPost(e) {
         window.loginAsAdmin = function() {
             const uname = (document.getElementById('admin-username-input')?.value || '').trim();
             const pin = (document.getElementById('admin-pin-input')?.value || '').trim();
+            const rememberMe = document.getElementById('admin-remember-me')?.checked;
 
             if (!uname || !pin) {
                 showToast("Masukkan Username dan Sandi Admin.", "warning");
@@ -2820,6 +3207,11 @@ function doPost(e) {
                 memberId: null,
                 displayName: adminUsername || 'admin'
             };
+            if (rememberMe) {
+                saveRememberedSession(currentSession);
+            } else {
+                clearRememberedSession();
+            }
             enterMainApp();
             showToast("Berhasil masuk sebagai Admin Pusat!", "success");
         };
@@ -2845,6 +3237,7 @@ function doPost(e) {
         };
 
         window.logout = function() {
+            clearRememberedSession();
             currentSession = { role: 'guest', memberId: null, displayName: 'Tamu' };
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('main-app').classList.remove('flex');
@@ -3042,8 +3435,8 @@ function doPost(e) {
                 if (view) view.classList.toggle('hidden', t !== tabName);
                 if (deskBtn) {
                     deskBtn.className = t === tabName
-                        ? 'desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gold-500 text-black transition'
-                        : 'desk-nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition';
+                        ? 'desk-nav-btn px-3 py-2 rounded-xl text-xs font-bold bg-gold-500 text-black transition'
+                        : 'desk-nav-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-zinc-200 hover:bg-white/20 transition';
                 }
                 if (mobBtn) {
                     mobBtn.className = t === tabName
@@ -3059,16 +3452,12 @@ function doPost(e) {
             const totalGens = generasiManualList.length;
             const totalDeceased = ahliKuburList.length;
 
-            const elLandTotal = document.getElementById('landing-stat-total');
-            const elLandGen = document.getElementById('landing-stat-gen');
             const elLandDec = document.getElementById('landing-stat-deceased');
             const elStatTotal = document.getElementById('stat-total-members');
             const elBadgeDec = document.getElementById('badge-count-ahlikubur');
             const elBadgeAll = document.getElementById('badge-count-semuaanggota');
             const elBadgeGen = document.getElementById('badge-count-generasi');
 
-            if (elLandTotal) elLandTotal.textContent = totalMembers;
-            if (elLandGen) elLandGen.textContent = totalGens;
             if (elLandDec) elLandDec.textContent = totalDeceased;
             if (elStatTotal) elStatTotal.textContent = totalMembers;
             if (elBadgeDec) elBadgeDec.textContent = `${totalDeceased} Ahli Kubur`;
@@ -3085,7 +3474,7 @@ function doPost(e) {
         }
 
         // =====================================================================
-        // RENDER BAGAN SILSILAH POHON KELUARGA (ZOOMABLE & INTERAKTIF)
+        // RENDER BAGAN SILSILAH POHON KELUARGA
         // =====================================================================
         window.zoomChart = function(delta) {
             chartZoomLevel = Math.min(1.6, Math.max(0.45, +(chartZoomLevel + delta).toFixed(2)));
@@ -3183,7 +3572,7 @@ function doPost(e) {
         };
 
         // =====================================================================
-        // RENDER & MANAJEMEN GENERASI MANUAL (TERPISAH DARI BAGAN SILSILAH)
+        // RENDER & MANAJEMEN GENERASI MANUAL
         // =====================================================================
         function canModifyGenerasiManual(item) {
             if (!item) return false;
@@ -3314,7 +3703,7 @@ function doPost(e) {
         };
 
         // =====================================================================
-        // RENDER TABEL AHLI KUBUR (MANUAL & TERPISAH DARI BAGAN SILSILAH)
+        // RENDER TABEL AHLI KUBUR
         // =====================================================================
         window.adjustTableFontSize = function(delta) {
             tableFontSizePx = Math.min(22, Math.max(12, tableFontSizePx + delta));
@@ -3535,11 +3924,6 @@ function doPost(e) {
             populateFormSelectOptions(parentId, childGenId);
             updateAutoBinPreview();
             document.getElementById('form-modal-title').textContent = `Tambah Anak dari ${parentObj?.name || ''}`;
-        };
-
-        window.openAddMemberInGenModal = function(genId) {
-            openAddMemberModal();
-            populateFormSelectOptions('', genId);
         };
 
         window.openAddAncestorTopModal = function() {
@@ -3830,7 +4214,7 @@ function doPost(e) {
         };
 
         // =====================================================================
-        // PENGATURAN ADMIN: AKUN ANGGOTA, SANDI ADMIN & GOOGLE SPREADSHEET
+        // PENGATURAN ADMIN: AKUN ANGGOTA, SANDI ADMIN, SECRET TOKEN & GOOGLE SHEETS
         // =====================================================================
         window.openAdminSettingsModal = function() {
             if (currentSession.role !== 'admin') return;
@@ -3838,6 +4222,7 @@ function doPost(e) {
             document.getElementById('new-admin-pin-input').value = adminPinCode;
             document.getElementById('new-member-pin-input').value = memberPinCode;
             document.getElementById('gsheet-webhook-input').value = googleSheetWebhookUrl;
+            document.getElementById('gsheet-secret-input').value = googleSheetSecretToken;
 
             const badge = document.getElementById('gsheet-status-badge');
             if (badge) {
@@ -3880,11 +4265,14 @@ function doPost(e) {
 
         window.saveGoogleSheetWebhook = async function() {
             const url = document.getElementById('gsheet-webhook-input').value.trim();
+            const token = document.getElementById('gsheet-secret-input').value.trim() || 'FABILAN-SECRET-2026';
             googleSheetWebhookUrl = url;
+            googleSheetSecretToken = token;
             if (url) {
                 localStorage.setItem('fabilan_gsheet_webhook', url);
+                localStorage.setItem('fabilan_gsheet_token', token);
                 try {
-                    const cleanUrl = `${window.location.pathname}?sync=${encodeURIComponent(url)}`;
+                    const cleanUrl = `${window.location.pathname}?sync=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}`;
                     window.history.replaceState({}, '', cleanUrl);
                 } catch (e) {}
             } else {
@@ -4077,7 +4465,7 @@ function doPost(e) {
         }
 
         // =====================================================================
-        // FITUR DOWNLOAD JPG & PDF (AHLI KUBUR, DATA ANGGOTA, GENERASI, SILSILAH)
+        // FITUR DOWNLOAD JPG & PDF
         // =====================================================================
         window.downloadSectionExport = async function(section, format) {
             if (typeof html2canvas === 'undefined' || !window.jspdf) {
@@ -4094,7 +4482,6 @@ function doPost(e) {
 
             showToast(`Menyiapkan file ${format.toUpperCase()}... Mohon tunggu sebentar.`, "info");
 
-            // Buat kontainer cetak off-screen yang bersih & beresolusi tinggi
             const printWrapper = document.createElement('div');
             printWrapper.style.position = 'fixed';
             printWrapper.style.left = '-10000px';
@@ -4258,7 +4645,6 @@ function doPost(e) {
                 orientation = 'landscape';
                 const treeSource = document.getElementById('silsilah-org-tree');
                 const clonedTree = treeSource ? treeSource.cloneNode(true) : document.createElement('div');
-                // Hapus tombol edit/hapus kecil pada versi cetak bagan agar bersih
                 clonedTree.querySelectorAll('button').forEach(btn => btn.remove());
                 printWrapper.style.width = 'max-content';
                 printWrapper.style.minWidth = '1100px';
@@ -4402,7 +4788,6 @@ function doPost(e) {
         // STARTUP PADA WINDOW ONLOAD
         // =====================================================================
         window.addEventListener('load', async () => {
-            // Bersihkan otomatis overlay/widget bawaan Netlify Drop jika muncul di HP
             const cleanNetlifyBadge = () => {
                 document.querySelectorAll('iframe, div, a').forEach(el => {
                     const txt = (el.textContent || '').toLowerCase();
@@ -4416,12 +4801,14 @@ function doPost(e) {
             setTimeout(cleanNetlifyBadge, 1500);
             setTimeout(cleanNetlifyBadge, 4000);
 
-            // Baca otomatis link Google Sheets jika dibuka dari link yang dibagikan Admin
             bootstrapWebhookFromUrl();
-            // Muat terlebih dahulu data tersimpan dari perangkat (termasuk daftar akun & sandi anggota)
             loadLocalFallback();
             applyLogoToScreen();
             refreshAllUI();
+
+            // Pulihkan sesi "Ingat Saya di HP Ini" jika sebelumnya dicentang
+            tryRestoreRememberedSession();
+
             await initCloudSync();
             if (getActiveWebhookUrl()) {
                 updateCloudBadge(true, "Terhubung ke Google Sheets");
